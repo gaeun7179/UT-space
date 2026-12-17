@@ -22,7 +22,7 @@ button{font-family:inherit}
 </head>
 <body>
 <style>
-.embed .top{display:none!important}html:has(body.embed),body.embed{overflow:hidden!important}.embed .stage{padding:0!important;display:block!important}.embed .ph{border-radius:0!important;box-shadow:none!important}.embed .holder{transform-origin:top left!important}html:has(body.embed),body.embed{background:transparent!important}.embed .stage{padding:12px 0 0!important}
+.embed .top{display:none!important}.embed .scr{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.embed .scr>.sy{flex:none!important;overflow:visible!important}.embed .scr>.sy+div{position:sticky;bottom:0;z-index:2;background:#000}html:has(body.embed),body.embed{overflow:hidden!important}.embed .stage{padding:0!important;display:block!important}.embed .ph{border-radius:0!important;box-shadow:none!important}.embed .holder{transform-origin:top left!important}html:has(body.embed),body.embed{background:transparent!important}.embed .stage{padding:12px 0 0!important}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:16px 16px 8px}
 .top h1{margin:0;font-size:18px;font-weight:800}
 .reset{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
@@ -221,9 +221,9 @@ const VIEWS={gallery,space,how,acct,folder,upload,driveDone,drive,scene};
 function render(){
 ph.style.setProperty('--th',(S.th||124)+'px');
 {const c0=ph.querySelector('.car'),s0=ph.querySelector('.strip');render.cl=c0?c0.scrollLeft:null;render.sl=s0?s0.scrollLeft:null}
-const keep=ph.querySelector('.sy')?.scrollTop||0,rows=[...ph.querySelectorAll('.row')].map(r=>r.scrollLeft),scr=S.screen;
+const keep=ph.querySelector('.sy')?.scrollTop||0,keepS=ph.querySelector('.scr')?.scrollTop||0,rows=[...ph.querySelectorAll('.row')].map(r=>r.scrollLeft),scr=S.screen;
 ph.innerHTML=VIEWS[S.screen]();document.getElementById('where').textContent='지금 화면: '+WHERE[S.screen];
-if(render.last===scr){const sy=ph.querySelector('.sy');if(sy)sy.scrollTop=keep;ph.querySelectorAll('.row').forEach((r,i)=>{if(rows[i]!=null)r.scrollLeft=rows[i]})}
+if(render.last===scr){const sy=ph.querySelector('.sy');if(sy)sy.scrollTop=keep;const sc0=ph.querySelector('.scr');if(sc0)sc0.scrollTop=keepS;ph.querySelectorAll('.row').forEach((r,i)=>{if(rows[i]!=null)r.scrollLeft=rows[i]})}
 const car=ph.querySelector('.car');if(car){const s1=car.querySelector('.sl');if(s1){const h=Math.min(car.clientHeight-8,car.clientWidth*.8*4/3);car.querySelectorAll('.sl').forEach(x=>x.style.height=h+'px');const pd=Math.max(0,(car.clientWidth-s1.offsetWidth)/2);car.style.paddingLeft=car.style.paddingRight=pd+'px'}if(render.last==='scene'&&render.sc===S.scene&&render.cl!=null){car.scrollLeft=render.cl;const st=ph.querySelector('.strip');if(st&&render.sl!=null)st.scrollLeft=render.sl}else{car.scrollLeft=S.pv*step(car);centerStrip(S.pv,false)}}render.sc=S.scene;
 render.last=scr}
 function step(car){const s=car.querySelector('.sl');return s?s.offsetWidth+10:car.clientWidth}
