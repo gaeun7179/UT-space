@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공간 확보 유저 테스트</title>
+<meta name="claude:search" content="갤러리 저장 공간 확보 기능의 사용성 테스트 페이지입니다. 참가자는 왼쪽의 상황과 과제를 읽고 오른쪽 휴대폰 프로토타입을 직접 조작하며, 과제마다 걸린 시간과 탭 수가 기록되고 난이도를 평가합니다. 마지막 설문 후 결과가 진행자에게 저장되며, 진행자는 결과 탭에서 참가자별 기록을 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#ebebf0,#2c2c2e);--ink:light-dark(#1c1c1e,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--line:light-dark(#e5e5ea,#38383a);--acc:#2563eb;--acc2:light-dark(#eaf1ff,#14213d);--accInk:light-dark(#1d4ed8,#93c5fd);--ok:light-dark(#15803d,#4ade80);--okBg:light-dark(#e8f7ee,#0f2618);--bad:light-dark(#dc2626,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans KR",-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.page{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+body.run .page{display:none}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;font-weight:700;color:var(--mut)}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+h1{margin:0;font-size:26px;line-height:34px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0;font-size:15px;line-height:22px;font-weight:700}
+p{margin:0}
+.sub,.note{font-size:13px;line-height:20px;color:var(--mut)}
+.box{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.scn{background:var(--acc2)}.scn h2{color:var(--accInk)}.scn p{font-size:16px;line-height:26px}
+.btn{min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;line-height:22px;cursor:pointer;padding:0 18px;width:100%}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.cta{position:sticky;bottom:0;margin-top:auto;padding:16px 0 calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(to bottom,transparent,var(--bg) 24px);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}.row>.btn{flex:1}
+.top{display:flex;flex-direction:column;gap:12px}
+.prog{display:flex;gap:4px}.prog span{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog span.on{background:var(--acc)}.prog span.done{background:var(--ok)}
+.chip{align-self:flex-start;font-size:12px;line-height:16px;font-weight:700;color:var(--accInk);background:var(--acc2);padding:4px 10px;border-radius:999px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.scale button,.opts button{min-height:46px;border:0;border-radius:12px;background:var(--fill);font-weight:700;font-size:16px;cursor:pointer}
+.scale button.on,.opts button.on{background:var(--acc);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--mut)}
+.opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left;padding:0 16px;font-weight:500}
+label{font-size:15px;line-height:22px;font-weight:700}
+input[type=text],textarea{width:100%;border:0;border-radius:12px;padding:12px 14px;background:var(--fill);font-size:16px;line-height:24px}
+textarea{min-height:84px;resize:vertical}
+.flag{font-size:14px;line-height:22px;font-weight:700;padding:12px 14px;border-radius:14px;background:var(--fill)}
+.flag.ok{background:var(--okBg);color:var(--ok)}
+ol.steps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:23px}
+#bar{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:3;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 4px;gap:6px;flex-direction:column}
+body.run #bar{display:flex}
+.bar1{display:flex;align-items:center;gap:8px}
+.bar1 .t{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;line-height:20px;margin-left:auto}
+.bar1 button{min-height:36px;border:0;border-radius:10px;background:var(--fill);font-size:13px;font-weight:700;padding:0 12px;cursor:pointer}
+.bar2{font-size:15px;line-height:22px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frw{position:fixed;left:0;right:0;margin:0 auto;max-width:480px;top:var(--barH,96px);opacity:0;pointer-events:none;z-index:1}
+#fr{display:block;width:100%;height:var(--frH,600px);border:0;background:transparent}
+body.run #frw{opacity:1;pointer-events:auto}
+body:not(.run) #frw{z-index:-1}
+body.run{overflow:hidden}
+</style>
+<div id="bar" role="region" aria-label="진행 중인 과제"><div class="bar1"><span class="chip" id="bChip">과제 1 / 5</span><span class="t" id="mT">00:00</span><button id="redo">처음으로</button><button id="giveup">포기</button></div><div class="bar2" id="bMis"></div></div>
+<section class="page" id="panel"><h1>공간 확보 유저 테스트</h1><p class="sub">불러오는 중…</p></section>
+<div id="frw"><iframe id="fr" src="about:blank" aria-label="갤러리 앱 프로토타입"></iframe></div>
+
+<script>
+{
+const TASKS=[
+ {id:'t1',s:'추천대로 빠르게 공간을 확보해 보세요',t:'추천대로 빠르게 비우기',m:'저장 공간이 부족하다는 알림이 떴어요. 추천해 주는 대로 빠르게 공간을 확보해 보세요.',done:S=>S.done&&S.done.mode==='clear'},
+ {id:'t2',s:'비슷한 사진에서 1장만 남기고 돌아오세요',t:'비슷한 사진에서 1장만 남기기',m:'"비슷한 사진"에서 묶음 하나를 골라, 가장 마음에 드는 사진 1장만 남기고 공간 확보 화면으로 돌아오세요.',done:S=>S.screen==='space'&&Object.keys(S.keep).some(k=>k[0]==='m'&&S.keep[k].length===1)},
+ {id:'t3',s:'중복 사진에서 1장만 남기고 돌아오세요',t:'중복 사진에서 1장만 남기기',m:'"중복 사진"에서 묶음 하나를 골라, 1장만 남기고 공간 확보 화면으로 돌아오세요.',done:S=>S.screen==='space'&&Object.keys(S.keep).some(k=>k[0]==='d'&&S.keep[k].length===1)},
+ {id:'t4',s:'고르지 않고 드라이브로 옮겨 보세요',t:'고르지 않고 드라이브로 옮기기',m:'사진을 하나하나 고를 시간이 없어요. 고르지 않고 드라이브로 옮겨서 공간을 확보해 보세요.',done:S=>S.screen==='driveDone'&&S.dmode==='move'},
+ {id:'t5',s:'지우지 않고 드라이브에 백업만 해 보세요',t:'드라이브에 백업만 하기',m:'이번엔 공간은 그대로 두고, 사진을 지우지 않은 채 드라이브에 백업만 해 보세요.',done:S=>S.screen==='driveDone'&&S.dmode==='copy'}
+];
+const BACK=['toSpace','backDrive','cancelClear','cancelDrive','close','how'];
+const CHANGE=['gsel','item','slide','dmode'];
+const FINAL=[
+ {id:'star',q:'★ 표시가 "남길 사진"이라는 뜻인 걸 바로 알았나요?',o:['바로 알았어요','조금 헷갈렸어요','몰랐어요']},
+ {id:'anx',q:'비우기 전에 사진이 잘못 지워질까 불안했나요?',s:5,lo:'전혀 아니에요',hi:'매우 불안했어요'},
+ {id:'drive',q:'"드라이브로 옮기기"와 "백업만 하기"의 차이가 이해됐나요?',o:['잘 이해됐어요','대충 알 것 같아요','헷갈렸어요']},
+ {id:'use',q:'내 폰에 이 기능이 있다면 쓰고 싶나요?',s:5,lo:'전혀 아니에요',hi:'꼭 쓰고 싶어요'},
+ {id:'hard',q:'가장 헷갈리거나 망설였던 순간은 언제였나요?',text:1},
+ {id:'idea',q:'바뀌었으면 하는 점이 있다면 적어 주세요.',text:1}
+];
+const $=i=>document.getElementById(i),panel=$('panel'),fr=$('fr');fr.src='proto.html?t='+Date.now()+'#embed';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+let VIEW=location.hash==='#results'?'res':'test';let R={name:'',started:null,tasks:[],final:{}},phase='intro',ti=0,cur=null,tick=null,db=null,uid=null,saved=false;
+
+function sizeFr(){const h=document.body.classList.contains('run')?$('bar').offsetHeight:96;document.documentElement.style.setProperty('--barH',h+'px');document.documentElement.style.setProperty('--frH',Math.max(300,window.innerHeight-h)+'px')}
+addEventListener('resize',()=>{sizeFr();try{P().fit()}catch(_){}});sizeFr();
+const P=()=>{try{return fr.contentWindow.UT}catch(_){return null}};
+function hook(){const u=P();if(!u){setTimeout(hook,300);return}
+ u.onAct=a=>{if(!cur||cur.end)return;cur.taps++;if(BACK.includes(a))cur.backs++;if(CHANGE.includes(a))cur.changes++;if(cur.path.length<80)cur.path.push(a);mets()};
+ u.onRender=()=>{if(!cur||cur.end)return;if(TASKS[ti].done(u.S))finish(true)}}
+fr.addEventListener('load',hook);hook();
+
+function mets(){if(!cur)return;const t=((cur.end||Date.now())-cur.t0)/1000;
+ for(const[k,v]of[['mT',mmss(t)],['mTap',cur.taps],['mBack',cur.backs],['mChg',cur.changes]]){const e=$(k);if(e)e.textContent=v}}
+const progBar=()=>'<div class="prog" aria-hidden="true">'+TASKS.map((t,i)=>`<span class="${i<ti||phase==='final'||phase==='end'?'done':i===ti&&phase!=='intro'?'on':''}"></span>`).join('')+'</div>';
+
+function show(){
+ document.body.classList.toggle('run',phase==='run'&&VIEW!=='res');
+ if(VIEW==='res')return results();
+ const head=(chip)=>`<div class="top"><div class="brand"><i></i>갤러리 공간 확보 테스트</div>${phase==='intro'?'':progBar()}${chip?`<span class="chip">${chip}</span>`:''}</div>`;
+ if(phase==='intro')panel.innerHTML=`${head('')}<h1>공간 확보<br>유저 테스트</h1>
+ <div class="box scn"><h2>상황</h2><p>친구 결혼식 영상(5GB)을 받으려는데 <b>저장 공간이 부족하다</b>는 알림이 떴어요. 지금 쓰는 폰이라고 생각하고 편하게 눌러 보세요.</p></div>
+ <div class="box"><h2>진행 방법</h2><ol class="steps"><li>과제 5개를 하나씩 해요.</li><li>과제를 끝내면 자동으로 넘어가요. 막히면 "포기"를 눌러도 괜찮아요.</li><li>과제마다 난이도를 고르고, 마지막에 짧은 설문을 해요.</li></ol><p class="note">약 7분 · 걸린 시간과 누른 횟수가 기록돼요. 정답은 없어요.</p></div>
+ <div class="box"><label for="nm">이름 또는 별명</label><input type="text" id="nm" autocomplete="off" placeholder="예: 참가자 A" value="${esc(R.name)}"></div>
+ <div class="cta"><button class="btn" id="go">테스트 시작</button><button id="toRes" style="border:0;background:none;color:var(--mut);font-size:13px;line-height:20px;padding:8px;cursor:pointer">진행자 결과 보기</button></div>`;
+ else if(phase==='brief'){const T=TASKS[ti];panel.innerHTML=`${head(`과제 ${ti+1} / ${TASKS.length}`)}<h1>${T.t}</h1>
+ <div class="box scn"><h2>미션</h2><p>${T.s}</p></div><p class="note">시작하면 앱 화면이 처음 상태로 열리고 시간이 재져요. 미션은 화면 위에 계속 보여요.</p>
+ <div class="cta"><button class="btn" id="start">과제 ${ti+1} 시작</button></div>`}
+ else if(phase==='run'){const T=TASKS[ti];$('bChip').textContent=`과제 ${ti+1} / ${TASKS.length}`;$('bMis').textContent=T.s;requestAnimationFrame(()=>{sizeFr();setTimeout(()=>{try{P().fit()}catch(_){}},80)});mets()}
+ else if(phase==='rate'){const T=TASKS[ti],r=R.tasks[ti];panel.innerHTML=`${head(`과제 ${ti+1} / ${TASKS.length}`)}<h1>${T.t}</h1>
+ <div class="flag ${r.success?'ok':''}">${r.success?'완료했어요':'포기했어요'} · ${mmss(r.timeSec)}</div>
+ <div class="box"><label>이 과제는 얼마나 쉬웠나요?</label><div class="scale" id="seq">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${r.seq===n?'on':''}" aria-pressed="${r.seq===n}">${n}</button>`).join('')}</div><div class="ends"><span>매우 어려움</span><span>매우 쉬움</span></div></div>
+ <div class="box"><label for="tn">한 줄 의견 (선택)</label><textarea id="tn" placeholder="헷갈렸던 점, 좋았던 점">${esc(r.note)}</textarea></div>
+ <div class="cta"><button class="btn" id="next" ${r.seq?'':'disabled'}>${ti<TASKS.length-1?'다음 과제':'마지막 설문으로'}</button></div>`}
+ else if(phase==='final'){panel.innerHTML=`${head('마지막 설문')}<h1>거의 끝났어요</h1>`+FINAL.map(f=>`<div class="box"><label${f.text?` for="f_${f.id}"`:''}>${f.q}</label>${f.o?`<div class="opts" data-f="${f.id}">${f.o.map(o=>`<button data-v="${esc(o)}" class="${R.final[f.id]===o?'on':''}">${o}</button>`).join('')}</div>`:f.s?`<div class="scale s5" data-f="${f.id}">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${R.final[f.id]===n?'on':''}">${n}</button>`).join('')}</div><div class="ends"><span>${f.lo}</span><span>${f.hi}</span></div>`:`<textarea id="f_${f.id}" placeholder="자유롭게 적어 주세요">${esc(R.final[f.id])}</textarea>`}</div>`).join('')+`<div class="cta"><p class="note" id="fmsg"></p><button class="btn" id="submit">결과 저장하고 끝내기</button></div>`}
+ else if(phase==='end'){panel.innerHTML=`${head('')}<h1>고마워요!</h1>
+ <div class="flag ok">테스트가 끝났어요. 결과가 저장됐어요.</div>
+ <div class="box"><h2>내 기록</h2>${R.tasks.map((r,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:22px"><span>${i+1}. ${TASKS[i].t}</span><b style="white-space:nowrap;color:${r.success?'var(--ok)':'var(--bad)'}">${r.success?'성공':'포기'} · ${mmss(r.timeSec)}</b></div>`).join('')}</div>
+ <div class="cta"><button class="btn" id="again">다음 참가자 시작</button></div>`}
+ if(phase!=='run')scrollTo(0,0);
+}
+
+function startTask(){const u=P();if(u)u.reset();cur={t0:Date.now(),end:0,taps:0,backs:0,changes:0,path:[]};phase='run';show();clearInterval(tick);tick=setInterval(mets,250)}
+function finish(ok){if(!cur||cur.end)return;cur.end=Date.now();clearInterval(tick);
+ R.tasks[ti]={id:TASKS[ti].id,title:TASKS[ti].t,success:ok,timeSec:Math.round((cur.end-cur.t0)/100)/10,taps:cur.taps,backs:cur.backs,changes:cur.changes,path:cur.path,seq:null,note:''};
+ setTimeout(()=>{phase='rate';show()},ok?700:0)}
+function text(){return `[공간 확보 UT] ${R.name||'참가자'} · ${new Date().toLocaleString('ko-KR')}\n`+R.tasks.map((r,i)=>`${i+1}. ${r.title}: ${r.success?'성공':'포기'} · ${r.timeSec}초 · 탭 ${r.taps} · 돌아감 ${r.backs} · 선택변경 ${r.changes} · 쉬움 ${r.seq}/5${r.note?' · "'+r.note+'"':''}`).join('\n')+'\n'+FINAL.map(f=>`- ${f.q} ${R.final[f.id]??'-'}`).join('\n')+'\n데이터:'+JSON.stringify({...R,submittedAt:new Date().toISOString()})}
+
+async function save(){const m=$('fmsg');if(m)m.textContent='보내는 중…';
+ {const L=loadL();L.push({...R,submittedAt:new Date().toISOString()});saveL(L);saved=true}
+ phase='end';show()}
+
+const onClick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='go'){R.name=($('nm').value||'').trim().slice(0,40);R.started=new Date().toISOString();ti=0;phase='brief';show()}
+ else if(b.id==='start')startTask();
+ else if(b.id==='giveup')finish(false);
+ else if(b.id==='redo'){const u=P();if(u)u.reset();if(cur){cur.path.push('↺처음으로')}}
+ else if(b.closest('#seq')){R.tasks[ti].seq=+b.dataset.v;R.tasks[ti].note=$('tn').value;show()}
+ else if(b.id==='next'){R.tasks[ti].note=$('tn').value.trim().slice(0,500);cur=null;if(ti<TASKS.length-1){ti++;phase='brief'}else phase='final';show()}
+ else if(b.parentElement&&b.parentElement.dataset.f){const f=b.parentElement.dataset.f,F=FINAL.find(x=>x.id===f);FINAL.filter(x=>x.text).forEach(x=>{const t=$('f_'+x.id);if(t)R.final[x.id]=t.value});R.final[f]=F.s?+b.dataset.v:b.dataset.v;show()}
+ else if(b.id==='submit'){FINAL.filter(x=>x.text).forEach(x=>{R.final[x.id]=($('f_'+x.id).value||'').trim().slice(0,800)});const miss=FINAL.filter(x=>!x.text&&R.final[x.id]==null);if(miss.length){$('fmsg').textContent='선택하지 않은 질문이 '+miss.length+'개 있어요.';return}save()}
+ else if(b.id==='copy'){navigator.clipboard.writeText(text()).then(()=>{$('cmsg').textContent='복사했어요. 카카오톡 등으로 진행자에게 붙여 넣어 보내 주세요.'},()=>{$('cmsg').textContent='복사가 막혔어요. 이 화면을 캡처해서 보내 주세요.'})}
+ else if(b.id==='again'){R={name:'',started:null,tasks:[],final:{}};saved=false;ti=0;phase='intro';const u=P();if(u)u.reset();show()}
+ else if(b.id==='rcopy'){navigator.clipboard.writeText(window._csv||'').then(()=>{$('rmsg').textContent='표 데이터를 복사했어요. 엑셀이나 시트에 붙여 넣으세요.'},()=>{$('rmsg').textContent='복사가 막혔어요.'})}
+ else if(b.id==='rload')results()
+ else if(b.id==='padd')addPasted()
+ else if(b.id==='toRes'){VIEW='res';show()}
+ else if(b.id==='rclear'){if(b.dataset.c){saveL([]);results()}else{b.dataset.c='1';b.textContent='한 번 더 누르면 모두 지워져요'}}
+ else if(b.id==='toTest'){VIEW='test';show()}};
+panel.addEventListener('click',onClick);$('bar').addEventListener('click',onClick);
+async function addPasted(){const m=$('pmsg'),raw=$('paste').value;const found=[];for(const line of raw.split('\n')){const i=line.indexOf('데이터:');if(i<0)continue;try{const o=JSON.parse(line.slice(i+4));if(o&&Array.isArray(o.tasks))found.push(o)}catch(_){}}
+ if(!found.length){m.textContent='기록을 찾지 못했어요. 메시지 전체를 그대로 붙여 넣어 주세요.';return}
+ let n=0;for(const o of found){try{const clean={name:String(o.name||'').slice(0,40),started:String(o.started||''),submittedAt:String(o.submittedAt||new Date().toISOString()),pasted:true,
+  tasks:o.tasks.slice(0,TASKS.length).map((r,i)=>({id:TASKS[i].id,title:TASKS[i].t,success:!!r.success,timeSec:+r.timeSec||0,taps:+r.taps||0,backs:+r.backs||0,changes:+r.changes||0,seq:+r.seq||null,note:String(r.note||'').slice(0,500),path:Array.isArray(r.path)?r.path.slice(0,80).map(String):[]})),
+  final:Object.fromEntries(FINAL.map(f=>[f.id,o.final&&o.final[f.id]!=null?(f.s?+o.final[f.id]:String(o.final[f.id]).slice(0,800)):null]))};
+  const L=loadL(),k=clean.name+'|'+clean.submittedAt;if(!L.some(x=>x.name+'|'+x.submittedAt===k)){L.push(clean);saveL(L)}n++}catch(_){}}
+ m.textContent=n?n+'명 기록을 추가했어요.':'저장하지 못했어요.';if(n)setTimeout(results,600)}
+
+function loadL(){try{return JSON.parse(localStorage.getItem('utSpaceResults')||'[]')}catch(_){return[]}}
+function saveL(L){try{localStorage.setItem('utSpaceResults',JSON.stringify(L))}catch(_){}}
+async function results(){panel.innerHTML=`<button id="toTest" style="align-self:flex-start;border:0;background:none;color:var(--accInk);font-size:15px;line-height:22px;font-weight:700;padding:4px 0;cursor:pointer">‹ 테스트로</button><h1>테스트 결과</h1><p class="sub" id="rst" style="margin:0">불러오는 중…</p><div id="rbody" style="display:flex;flex-direction:column;gap:14px"></div>`;
+ const st=$('rst'),body=$('rbody');let to=setTimeout(()=>{st.textContent='응답이 늦어요. 잠시 후 다시 열어 주세요.'},10000);
+ let docs=loadL();
+ clearTimeout(to);
+ if(!docs.length){st.textContent='아직 이 기기에서 끝난 테스트가 없어요.';body.innerHTML='';return}
+ docs.sort((a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)));
+ st.textContent=`참가자 ${docs.length}명`;
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const per=TASKS.map((T,i)=>{const rs=docs.map(d=>(d.tasks||[])[i]).filter(Boolean);return{T,n:rs.length,ok:rs.filter(r=>r.success).length,time:avg(rs.filter(r=>r.success).map(r=>r.timeSec)),seq:avg(rs.filter(r=>r.seq).map(r=>r.seq)),backs:avg(rs.map(r=>r.backs))}});
+ const cnt=(id)=>{const m={};docs.forEach(d=>{const v=(d.final||{})[id];if(v!=null&&v!=='')m[v]=(m[v]||0)+1});return m};
+ body.innerHTML=`<div class="box"><h2>과제별 요약</h2>${per.map(p=>`<div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b>${esc(p.T.t)}</b><span style="white-space:nowrap">${p.ok}/${p.n} 성공</span></div>
+ <div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;background:${p.n&&p.ok/p.n<.7?'var(--bad)':'var(--ok)'};width:${p.n?Math.round(p.ok/p.n*100):0}%"></div></div>
+ <div class="note">평균 ${mmss(p.time)} · 쉬움 ${p.seq.toFixed(1)}/5 · 돌아감 ${p.backs.toFixed(1)}회</div></div>`).join('')}</div>
+ <div class="box"><h2>설문</h2>${FINAL.filter(f=>!f.text).map(f=>{const m=cnt(f.id);const tot=Object.values(m).reduce((a,b)=>a+b,0)||1;const keys=f.o||[1,2,3,4,5];return `<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:700">${esc(f.q)}</span>${keys.map(k=>`<div style="display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px"><span>${esc(f.o?k:k+'점')}</span><div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;background:var(--acc);width:${Math.round((m[k]||0)/tot*100)}%"></div></div><span>${m[k]||0}</span></div>`).join('')}</div>`}).join('')}</div>
+ <div class="box"><h2>의견</h2>${docs.map(d=>{const ns=[...(d.tasks||[]).map((r,i)=>r.note?`과제${i+1}: ${r.note}`:''),d.final&&d.final.hard?'헷갈림: '+d.final.hard:'',d.final&&d.final.idea?'바람: '+d.final.idea:''].filter(Boolean);return ns.length?`<div style="font-size:14px"><b>${esc(d.name||'참가자')}</b>${ns.map(n=>`<div class="note" style="font-size:13px">· ${esc(n)}</div>`).join('')}</div>`:''}).join('')||'<span class="note">아직 의견이 없어요.</span>'}</div>
+ <div class="box"><h2>참가자별 기록</h2>${docs.map(d=>`<div style="font-size:13px;border-top:1px solid var(--line);padding-top:8px"><b>${esc(d.name||'참가자')}</b> <span class="note">${esc(String(d.submittedAt||'').slice(0,16).replace('T',' '))}</span>${(d.tasks||[]).map((r,i)=>`<div>${i+1}. <span style="color:${r.success?'var(--ok)':'var(--bad)'}">${r.success?'성공':'포기'}</span> · ${esc(r.timeSec)}초 · 탭 ${esc(r.taps)} · 돌아감 ${esc(r.backs)} · 쉬움 ${esc(r.seq)}/5</div>`).join('')}</div>`).join('')}</div>
+ 
+ <div class="row"><button class="btn sec" id="rcopy">표로 복사 (엑셀용)</button><button class="btn sec" id="rclear">모두 지우기</button></div><p class="note" id="rmsg" style="margin:0"></p>`;
+ const head=['이름','제출시각',...TASKS.flatMap((t,i)=>[`과제${i+1} 성공`,`과제${i+1} 초`,`과제${i+1} 탭`,`과제${i+1} 돌아감`,`과제${i+1} 쉬움`,`과제${i+1} 의견`]),...FINAL.map(f=>f.q)];
+ window._csv=[head,...docs.map(d=>[d.name,d.submittedAt,...TASKS.flatMap((t,i)=>{const r=(d.tasks||[])[i]||{};return[r.success?'O':'X',r.timeSec,r.taps,r.backs,r.seq,r.note]}),...FINAL.map(f=>(d.final||{})[f.id])])].map(r=>r.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
+
+addEventListener('hashchange',()=>{VIEW=location.hash==='#results'?'res':'test';show()});show();
+
+}
+</script>
+</body>
+</html>
